@@ -1,0 +1,19 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.venv
+.python-version
+
+# VS Code settings
+.vscode/
+
+
+# API Key
+.env
