@@ -4,6 +4,9 @@ from google import genai
 from google.genai import types
 from dotenv import load_dotenv
 
+from prompts import system_prompt
+from functions.get_files_info import schema_get_files_info
+from call_function import available_functions
 
 def main():
     load_dotenv()  # Load environment variables from .env file
@@ -46,18 +49,28 @@ def main():
     # Generates model output for the required Boot.dev prompt
     generate_content(client, messages, verbose)
 
+# Generates a response from the Gemini model using the system prompt to override user input
 def generate_content(client, messages, verbose):
     response = client.models.generate_content(
         model="gemini-2.0-flash-001",
         contents=messages,
+        config=types.GenerateContentConfig(
+            tools=[available_functions], system_instruction=system_prompt
+        ),
     )
 
     # Ensures output order/format matches assignment expectations
     if verbose:
         print("Prompt tokens:", response.usage_metadata.prompt_token_count)
         print("Response tokens:", response.usage_metadata.candidates_token_count)
-    print("Response:")
-    print(response.text)
+        
+    # If the model didn't plan to call a function, just return its text response
+    if not response.function_calls:
+        return response.text
+
+    # Otherwise, iterate through the planned function calls and print each one
+    for function_call_part in response.function_calls:
+        print(f"Calling function: {function_call_part.name}({function_call_part.args})")
     
 if __name__ == "__main__":
     try:

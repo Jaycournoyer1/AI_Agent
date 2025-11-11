@@ -1,4 +1,5 @@
 import os
+from google.genai import types
 
 def get_files_info(working_directory, directory="."):
     """
@@ -35,3 +36,22 @@ def get_files_info(working_directory, directory="."):
 
     except Exception as e:
         return f"Error: {e}"
+    
+    
+# expose a schema that the LLM can “see”
+schema_get_files_info = types.FunctionDeclaration(
+    name="get_files_info",
+    description=("Lists files in the specified directory along with their sizes, constrained to the working directory"),
+    parameters=types.Schema(
+        type=types.Type.OBJECT,
+        properties={
+            "directory": types.Schema(
+                type=types.Type.STRING,
+                description=(
+                    "Directory to list, relative to the working directory. "
+                    "Use '.' for the working directory."
+                ),
+            ),
+        },
+    ),
+)
