@@ -1,4 +1,5 @@
 import os
+from google.genai import types
 
 def write_file(working_directory, file_path, content):
     # Convert both working directory and target path to absolute paths
@@ -29,3 +30,25 @@ def write_file(working_directory, file_path, content):
     except Exception as e:
         # Catch and report any write errors
         return f"Error: writing to file: {e}"
+
+
+    
+# Define a schema for writing or overwriting files
+schema_write_file = types.FunctionDeclaration(
+    name="write_file",  # Function name exposed to the model
+    description=("Write or overwrite a file within the working directory."),  # Describes the action
+    parameters=types.Schema(
+        type=types.Type.OBJECT,  # Input parameters are an object
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,  # File path must be a string
+                description=("Path to the file to write, relative to the working directory."),  # Explains input purpose
+            ),
+            "content": types.Schema(
+                type=types.Type.STRING,  # File content is also a string
+                description=("Content to write into the file."),  # Explains what data will be written
+            ),
+        },
+        required=["file_path", "content"],  # Both file path and content are mandatory
+    ),
+)

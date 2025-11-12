@@ -1,4 +1,5 @@
 import os
+from google.genai import types
 from functions.config import MAX_CHARS
 
 def get_file_content(working_directory, file_path):
@@ -29,3 +30,20 @@ def get_file_content(working_directory, file_path):
     # Catch and return unexpected errors as strings
     except Exception as e:
         return f"Error: {e}"
+    
+    
+# Define a schema for reading a file's content
+schema_get_file_content = types.FunctionDeclaration(
+    name="get_file_content",  # Function name exposed to the model
+    description=("Read the contents of a file within the working directory."),  # Describes the operation
+    parameters=types.Schema(
+        type=types.Type.OBJECT,  # Input structure type
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,  # File path is a string
+                description=("Path to the file to read, relative to the working directory."),  # Explains what the path should reference
+            ),
+        },
+        required=["file_path"],  # File path is required
+    ),
+)

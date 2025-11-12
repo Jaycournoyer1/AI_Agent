@@ -38,20 +38,18 @@ def get_files_info(working_directory, directory="."):
         return f"Error: {e}"
     
     
-# expose a schema that the LLM can “see”
+# Define a schema for listing files and directories
 schema_get_files_info = types.FunctionDeclaration(
-    name="get_files_info",
-    description=("Lists files in the specified directory along with their sizes, constrained to the working directory"),
-    parameters=types.Schema(
-        type=types.Type.OBJECT,
+    name="get_files_info",  # Function name exposed to the model
+    description=("Lists files in the specified directory along with their sizes, constrained to the working directory"),  # Describes what the function does
+    parameters=types.Schema(  # Parameter structure for the function
+        type=types.Type.OBJECT,  # Indicates parameters are passed as a JSON object
         properties={
             "directory": types.Schema(
-                type=types.Type.STRING,
-                description=(
-                    "Directory to list, relative to the working directory. "
-                    "Use '.' for the working directory."
-                ),
+                type=types.Type.STRING,  # Directory path should be a string
+                description=("Directory to list, relative to the working directory. Use '.' for the working directory."),  # Explains expected input
             ),
         },
+        required=["directory"],  # Directory is mandatory
     ),
 )

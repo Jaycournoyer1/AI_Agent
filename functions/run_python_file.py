@@ -1,5 +1,6 @@
 import os  # Provides file path operations
 import subprocess  # Used to safely run external Python processes
+from google.genai import types
 
 def run_python_file(working_directory, file_path, args=None):
     # Safely handle default args to avoid mutable list reuse across calls
@@ -50,4 +51,25 @@ def run_python_file(working_directory, file_path, args=None):
         # Catch unexpected runtime or OS-level errors gracefully
         return f"Error: executing Python file: {e}"
 
-        
+
+
+# Define a schema for executing Python files with optional arguments
+schema_run_python_file = types.FunctionDeclaration(
+    name="run_python_file",  # Function name exposed to the model
+    description=("Execute a Python file with optional CLI arguments."),  # Describes what this does
+    parameters=types.Schema(
+        type=types.Type.OBJECT,  # Parameters are structured as an object
+        properties={
+            "file_path": types.Schema(
+                type=types.Type.STRING,  # Python file path
+                description=("Path to the Python file to execute, relative to the working directory."),  # Clarifies what this field should be
+            ),
+            "args": types.Schema(
+                type=types.Type.ARRAY,  # Accepts an array for optional CLI arguments
+                items=types.Schema(type=types.Type.STRING),  # Each argument must be a string
+                description=("Optional command-line arguments to pass to the file."),  # Explains the field purpose
+            ),
+        },
+        required=["file_path"],  # The file path is required, args are optional
+    ),
+)
