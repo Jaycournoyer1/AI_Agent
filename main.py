@@ -4,9 +4,9 @@ from google import genai
 from google.genai import types
 from dotenv import load_dotenv
 
-from prompts import system_prompt
 from functions.get_files_info import schema_get_files_info
 from call_function import available_functions, call_function
+from prompts import system_prompt
 
 
 def main():
